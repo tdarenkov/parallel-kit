@@ -2,6 +2,11 @@
 
 There are no version numbers: every push to main is an update. With auto-update on it arrives by itself; otherwise `claude plugin update parallel-kit@tdarenkov` takes the latest. Entries are by date.
 
+## 2026-12-10
+
+- The question about excerpts now comes once, when your session ends a turn whose last lookup was a search, and it holds the turn: the session searches again, reads the pages its reply rests on with `extract`, or says in one line why the excerpts are enough. It no longer appears after every search and page read.
+- A search returns 20 results, Parallel's maximum, with 54,000 characters of excerpts in all; it was 10 and 27,000.
+
 ## 2026-11-26
 
 - `lookup` is now two skills, `search` and `extract`, as Parallel ships them. A search answers from excerpts, and your session decides which pages to read in full with `extract`, instead of the agent deciding for it.
