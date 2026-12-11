@@ -50,7 +50,7 @@ A session left to itself sticks to the first side and forgets the second exists,
 
 **The Fix**: two parts.
 
-- [`search`](./skills/search/SKILL.md) and [`extract`](./skills/extract/SKILL.md) give every session and subagent Parallel's search and page reads, as Parallel's own two skills do. Each runs in its own agent, [`lookup-agent`](./agents/lookup-agent.md), which runs `parallel-cli` and hands back a short answer with its sources and the path of the saved results, in `/tmp/parallel-<name>.json`. The pages it read never fill your context. A search answers from excerpts; your session decides which pages to read in full with `extract`.
+- [`search`](./skills/search/SKILL.md) and [`extract`](./skills/extract/SKILL.md) give every session and subagent Parallel's search and page reads, as Parallel's own two skills do. Each runs in its own agent, [`lookup-agent`](./agents/lookup-agent.md), which runs `parallel-cli` and hands back a short answer with its sources and the path of the saved results, in `/tmp/parallel-<name>.json`. The pages it read never fill your context. A search answers from excerpts; your session decides which pages to read in full with `extract`. When a turn ends on a search, a [hook](./hooks/search_stop.py) holds it once and asks whether the excerpts truly answer the question: the session searches again, reads the pages its reply rests on, or says in one line why the excerpts are enough.
 - A [guard](./hooks/parallel_subagent_guard.py) on every Bash call: a subagent may run `parallel-cli` search, extract and fetch, and nothing that spends. The main session is never blocked.
 
 ## How it fits together
