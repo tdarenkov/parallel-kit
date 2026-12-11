@@ -16,7 +16,7 @@ Search the web for: $ARGUMENTS
 Choose a short, descriptive filename based on the query (e.g., `ai-chip-news`, `react-vs-vue`). Use lowercase with hyphens, no spaces. Substitute it into the command **inline**: `<name>` and `<keyword>` below are placeholders, not shell variables; do not copy them verbatim.
 
 ```bash
-parallel-cli search "<objective>" -q "<keyword1>" -q "<keyword2>" --max-results 10 --excerpt-max-chars-total 27000 -o "/tmp/parallel-<name>.json"
+parallel-cli search "<objective>" -q "<keyword1>" -q "<keyword2>" --max-results 20 --excerpt-max-chars-total 54000 -o "/tmp/parallel-<name>.json"
 ```
 
 The first argument is the **objective**: a natural language description of what you're looking for. Add `-q` flags for specific keyword queries to supplement the objective. The `-o` flag saves the full results to a JSON file for follow-up questions.
