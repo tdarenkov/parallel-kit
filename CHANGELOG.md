@@ -2,6 +2,16 @@
 
 There are no version numbers: every push to main is an update. With auto-update on it arrives by itself; otherwise `claude plugin update parallel-kit@tdarenkov` takes the latest. Entries are by date.
 
+## 2026-12-29
+
+- `lookup` replaces `search`, `extract` and the router. Your session hands over a question, and one agent searches, reads the pages its answer rests on, searches again if needed, and returns a report with sources. Several lookups can run side by side.
+- `research` replaces `brief`, for when a lookup wasn't enough. Your session writes a question from what the lookup left open, shows it to you, and waits for your yes, every time. The research agent sends that question unchanged, reads the whole report, and says which of its claims hold up at their sources. Your session commits the files in `parallel-results/`.
+- When what's missing is a list, your session starts with the cheapest option that fits: Entity Search for companies and people, otherwise FindAll on `base`. It runs FindAll and enrichment itself, after a dry run, and shows you the estimated cost first.
+- The research agent chooses how deep to go: `pro` ($0.10) or `ultra` ($0.30), and `core` ($0.025) for a focused follow-up. It goes higher, up to `ultra8x` ($2.40), only for a follow-up when an `ultra` run didn't settle the question.
+- No hook refuses your first lookup or holds the end of a turn any more.
+- The guard that read every shell command is gone. Subagents can't start the research agent, but nothing stops one from running a paid `parallel-cli` command itself.
+- Run `/parallel-kit:setup` again: it removes the old skill names from your named agents.
+
 ## 2026-12-10
 
 - The question about excerpts now comes once, when your session ends a turn whose last lookup was a search, and it holds the turn: the session searches again, reads the pages its reply rests on with `extract`, or says in one line why the excerpts are enough. It no longer appears after every search and page read.
