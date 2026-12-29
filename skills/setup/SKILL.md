@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up parallel-kit after install, or check it again. Removes Parallel's own plugin if it competes, gets parallel-cli installed and signed in, fixes named agents, offers to turn on auto-update, then runs one real search.
+description: Set up parallel-kit after install, or check it again. Removes Parallel's own plugin if it competes, gets parallel-cli installed and signed in, clears old skill names from your agents, offers to turn on auto-update, then runs one real lookup.
 disable-model-invocation: true
 allowed-tools: Bash(claude plugin list *), Bash(command -v *), Bash(uname *), Bash(parallel-cli auth *)
 ---
@@ -11,25 +11,23 @@ Run the five steps in order, in this session. Each step checks first and acts on
 
 ## 1. Parallel's own plugin
 
-Its search and extract skills and its MCP server compete with this kit's `search` and `extract`. `claude plugin list --json`, every entry whose `id` starts with `parallel@`. Ask: uninstall (`claude plugin uninstall <id>`), disable (`claude plugin disable <id>`), or keep. Kept → ✘, "sessions may use Parallel's plugin instead of this kit's".
+Its search and extract skills and its MCP server compete with this kit's `lookup`. `claude plugin list --json`, every entry whose `id` starts with `parallel@`. Ask: uninstall (`claude plugin uninstall <id>`), disable (`claude plugin disable <id>`), or keep. Kept → ✘, "sessions may use Parallel's plugin instead of this kit's".
 
-## 2. `parallel-cli` (required)
+## 2. `parallel-cli` and `jq` (required)
 
-Every search, page read and paid run uses it.
+Every lookup and paid run uses it.
 
 - `command -v parallel-cli`. Missing: offer to install. On macOS (`uname -s` is `Darwin`): `brew install parallel-web/tap/parallel-cli`. On Linux: `pipx install "parallel-web-tools[cli]"`, then `pipx ensurepath` (if `pipx` is missing too, say to install it with the system's package manager).
+- `command -v jq`. Missing: offer to install it with Homebrew on macOS, or the system's package manager on Linux. The agents use it to read results.
 - `parallel-cli auth --json`: the field `authenticated` must be `true`. If not: a user with no Parallel account signs up first at https://platform.parallel.ai. Then hand the user `! parallel-cli login` to type; it opens a browser for device sign-in. Check again.
 
 **If the user declines the install or the sign-in, stop setup here** with ✘, and say to run `/parallel-kit:setup` again once `parallel-cli` is installed and signed in.
 
-## 3. Named agents
+## 3. Old skill names
 
-A subagent with a fixed `tools:` list can use `search` and `extract` only if that list has `Skill`. Look at every `*.md` in `~/.claude/agents/` and in the current repo's `.claude/agents/` whose frontmatter has a `tools:` line without `Skill`.
+Earlier versions added `parallel-kit:search` and `parallel-kit:extract` to the `skills:` list of named agents. Those skills are gone. Look for either name in every `*.md` in `~/.claude/agents/` and in the current repo's `.claude/agents/`.
 
-For each, show the diff and, on a yes, edit its frontmatter:
-
-- `tools:` gains `Skill`;
-- `skills:` gains `parallel-kit:search` and `parallel-kit:extract` (add the line if there is none).
+For each, show the diff and, on a yes, remove the two names, and the `skills:` line if nothing is left on it. Leave `tools:` as it is.
 
 None found → ✔. Say that agents in other repos need `/parallel-kit:setup` run there too.
 
@@ -45,7 +43,7 @@ Updates then arrive in the background; they load on `/reload-plugins` or the nex
 
 ## 5. Working check
 
-Call the Skill tool with `parallel-kit:search` and the argument: "What is the latest released version of Claude Code? I need the version number to check that this search works." ✔ if the answer cites a source link and names a `/tmp/parallel-*.json` file. ✘ otherwise: show its reply, and point to step 2 and the troubleshooting below.
+Open the `parallel-kit:lookup` skill and look up: "What is the latest released version of Claude Code?", for the purpose of checking that lookups work. ✔ if the report cites a source link and names a `/tmp/parallel-*.json` file. ✘ otherwise: show the report, and point to step 2 and the troubleshooting below.
 
 ## Troubleshooting
 
